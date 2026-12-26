@@ -1,0 +1,68 @@
+{
+  "name": "kids-code",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A free, safe place where developers aged 12-18 learn to build real software.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test --trace off",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:new": "node scripts/db-new.mjs",
+    "db:seed": "node --conditions=react-server --import tsx prisma/seed.ts",
+    "make-admin": "node --conditions=react-server --import tsx scripts/make-admin.ts",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@fontsource-variable/onest": "6.0.0",
+    "@fontsource-variable/unbounded": "6.0.0",
+    "@node-rs/argon2": "2.2.2",
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "yauzl": "3.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/yauzl": "3.4.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "playwright-core": "1.63.0",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "mysql2": "3.26.1",
+    "effect": "3.22.6",
+    "playwright-core": "$playwright-core"
+  }
+}

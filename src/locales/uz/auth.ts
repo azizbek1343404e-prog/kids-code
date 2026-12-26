@@ -1,0 +1,45 @@
+const auth = {
+  nickname: "Taxallus",
+  nicknameHint: "Haqiqiy ism-familiyangni yozma.",
+  email: "Email",
+  emailHint: "Parolni unutsang, xat shu yerga keladi.",
+  birthYear: "Tug'ilgan yil",
+  birthYearHint: "Yoshingga mos qoidalarni ko'rsatish uchun kerak.",
+  password: "Parol",
+  newPassword: "Yangi parol",
+  passwordHint: "Kamida 8 ta belgi. Boshqa saytdagi parolingni ishlatma.",
+  signup: {
+    title: "Ustaxonangni och",
+    lead: "Bepul. Karta ham, telefon raqami ham kerak emas.",
+    submit: "Akkaunt ochish",
+    haveAccount: "Akkaunting bormi?",
+    login: "Kirish",
+    privacy: "Akkaunt ochsang, qoidalarimizga rozi bo'lasan:",
+    privacyLink: "maxfiylik va xavfsizlik",
+  },
+  login: {
+    title: "Qaytganingdan xursandmiz",
+    lead: "Davom etish uchun kir.",
+    submit: "Kirish",
+    forgot: "Parolni unutdim",
+    noAccount: "Hali akkaunting yo'qmi?",
+    signup: "Akkaunt ochish",
+  },
+  forgot: {
+    title: "Parolni tiklash",
+    lead: "Emailingni yoz. Yangi parol qo'yish uchun havola yuboramiz.",
+    submit: "Havola yuborish",
+    sentTitle: "Pochtangni tekshir",
+    sent: "Agar bu email bilan akkaunt bo'lsa, xat yubordik. Havola 60 daqiqa ishlaydi. Xat ko'rinmasa, \"Spam\" papkasiga qara.",
+    back: "Kirish sahifasiga",
+  },
+  reset: {
+    title: "Yangi parol qo'y",
+    lead: "Shundan keyin boshqa qurilmalardagi kirishlar yopiladi.",
+    submit: "Parolni saqlash",
+    invalidTitle: "Havola ishlamaydi",
+    again: "Yangi havola so'rash",
+  },
+};
+
+export default auth;

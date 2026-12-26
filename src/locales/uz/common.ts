@@ -1,0 +1,50 @@
+const common = {
+  tagline: "Yosh dasturchilar uchun bepul va xavfsiz ustaxona",
+  skip: "Asosiy qismga o'tish",
+  nav: {
+    label: "Asosiy menyu",
+    home: "Asosiy",
+    path: "Yo'l",
+    catalog: "Katalog",
+    mentor: "Mentor",
+    settings: "Profil",
+    portfolio: "Portfolio",
+    admin: "Admin",
+    login: "Kirish",
+    signup: "Boshlash",
+    privacy: "Maxfiylik va xavfsizlik",
+  },
+  /** Strings for interactive components. Sent to the browser on every page, so keep this short. */
+  ui: {
+    network: "Internet uzilganga o'xshaydi. Aloqani tekshirib, qayta urin.",
+    unexpected: "Kutilmagan xatolik. Sahifani yangilab, qayta urin.",
+    copy: "Nusxa olish",
+    copied: "Nusxa olindi",
+    copyFailed: "Nusxa olinmadi. Matnni belgilab, qo'lda nusxala.",
+    show: "Ko'rsatish",
+    hide: "Yashirish",
+    cancel: "Bekor qilish",
+    close: "Yopish",
+    loading: "Yuklanmoqda",
+  },
+  back: "Orqaga",
+  retry: "Qayta urinish",
+  save: "Saqlash",
+  saved: "Saqlandi",
+  optional: "ixtiyoriy",
+  yes: "Ha",
+  no: "Yo'q",
+  unknown: "Noma'lum",
+  currency: "so'm",
+  notFound: {
+    title: "Bu sahifa yo'q",
+    text: "Havola eskirgan yoki manzil xato yozilgan bo'lishi mumkin.",
+    action: "Asosiy sahifaga",
+  },
+  crash: {
+    title: "Nimadir buzildi",
+    text: "Bu sening aybing emas. Qayta urinib ko'r. Takrorlansa, birozdan keyin qayt.",
+  },
+};
+
+export default common;
