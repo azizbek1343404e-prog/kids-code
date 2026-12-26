@@ -59,6 +59,20 @@ async function readJson(req: NextRequest, maxBytes: number): Promise<unknown> {
   }
 }
 
+/** Reads an uploaded file and stops as soon as it is larger than allowed. */
+export async function readUpload(req: NextRequest, maxBytes: number, tooBig: AppError): Promise<Buffer> {
+  if (Number(req.headers.get('content-length') ?? 0) > maxBytes) throw tooBig;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  // Leaving the loop also tells the browser that the rest is not needed.
+  for await (const chunk of req.body ?? []) {
+    size += chunk.length;
+    if (size > maxBytes) throw tooBig;
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
 /**
  * Wraps every route handler: same-origin check, session, role, body validation, error texts.
  * Handlers return plain data ({ data: … } is added here) or a full Response.

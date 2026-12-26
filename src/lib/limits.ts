@@ -7,7 +7,7 @@ type Rule = { value: number; min: number; max: number };
 export const LIMITS = {
   projectsPerUser: { value: 10, min: 1, max: 100 },
   sitesPerUser: { value: 3, min: 0, max: 50 },
-  zipMb: { value: 10, min: 1, max: 50 },
+  zipMb: { value: 10, min: 1, max: 20 }, // not more than proxyClientMaxBodySize in next.config.ts
   unpackedMb: { value: 25, min: 1, max: 200 },
   fileMb: { value: 5, min: 1, max: 50 },
   filesPerSite: { value: 200, min: 1, max: 2000 },

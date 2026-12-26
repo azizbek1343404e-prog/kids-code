@@ -137,8 +137,8 @@ Codes are stable, wording is in `src/locales/uz/errors.ts`.
 | `LAB_ENDPOINT_MISSING` | 409 | Avval server manzilini yoz yoki namuna serverni tanla. |
 | `LAB_BAD_LINK` | 400 | To'lov havolasi noto'g'ri tuzilgan. |
 | `PAYMENT_CLOSED` | 409 | Bu to'lov allaqachon yakunlangan. |
-| `ZIP_*`, `SITE_*` | 422 | See section 9. |
-| `SLUG_TAKEN` | 422 | Bu manzil band. Boshqasini tanla. |
+| `ZIP_*`, `FILE_*`, `SITE_*`, `NO_INDEX` | 422 (`ZIP_TOO_BIG` 413, `SITE_LIMIT` and `SITE_TAKEN_DOWN` 409) | See section 9. |
+| `SLUG_TAKEN`, `SLUG_RESERVED`, `SLUG_FORMAT` | 422 | Bu manzil band. Boshqasini tanla. (and similar) |
 | `PERSONAL_DATA` | 422 | Bu yerda telefon, email, manzil yoki maktab nomini yozma. |
 | `MENTOR_LIMIT` | 429 | Bugungi savollar tugadi. Ertaga yana {limit} ta savol berasan. |
 
@@ -177,12 +177,14 @@ projects answer 404, never 403, so ids cannot be probed.
 | `POST /api/pay/[id]/retry` | anyone with the link | - | Retries an unperformed payment, or expires it after 12 hours. |
 | `POST` / `DELETE /api/catalog/[id]/save` | user | - | |
 | `POST /api/reports` | anyone | kind, targetId, reason, details | 10 per hour per network. |
-| `POST /api/projects/[id]/site/upload` | owner | `multipart/form-data` file | New version from a ZIP. |
-| `POST /api/projects/[id]/site/code` | owner | html, css, js | New version from the phone editor. |
-| `POST /api/projects/[id]/site/preview` | owner | versionId | Private link, 1 hour. |
-| `POST /api/projects/[id]/site/publish` | owner | versionId, slug | Also used for replace and roll back. Needs consent under 16. |
-| `POST /api/projects/[id]/site/unpublish` | owner | - | |
-| `DELETE /api/projects/[id]/site` | owner | - | |
+| `POST /api/projects/[id]/site/upload` | owner | the ZIP itself as the body | New draft from a ZIP. Answers with the number of files and the skipped names. |
+| `POST /api/projects/[id]/site/code` | owner | files (path, text), remove (paths) | New draft from the editor, other files stay. Answers with a preview link. |
+| `POST /api/projects/[id]/site/picture?name=` | owner | the picture itself as the body | Adds one picture to the draft, answers with its name. |
+| `POST /api/projects/[id]/site/preview` | owner | versionId | Private link, 1 hour. A new link ends the old one. |
+| `POST /api/projects/[id]/site/publish` | owner | versionId, slug (first time or to change it) | Also used for replace and roll back. Needs consent under 16. |
+| `POST /api/projects/[id]/site/unpublish` | owner | - | Files stay. |
+| `GET /api/projects/[id]/site/download?version=` | owner | - | The version as a ZIP. |
+| `DELETE /api/projects/[id]/site` | owner | - | All versions and files. |
 | `POST /api/mentor` | user | message, projectId?, logId? | |
 | `DELETE /api/mentor` | user | - | Clears the chat. |
 | `POST /api/progress` | user | key, done | Lesson and checklist ticks. |
@@ -192,6 +194,7 @@ projects answer 404, never 403, so ids cannot be probed.
 | `PATCH /api/admin/reports/[id]` | admin | status, note | |
 | `POST /api/admin/catalog`, `PATCH`/`DELETE …/[id]` | admin | all catalog fields | |
 | `PATCH /api/admin/sites/[id]` | admin | action, reason | Take down or restore. |
+| `POST /api/admin/sites/[id]/preview` | admin | - | Look at a site that visitors cannot open any more. |
 | `PATCH /api/admin/limits` | admin | key, value | |
 
 ## 6. Database
@@ -216,7 +219,7 @@ checked with Zod, JSON stored as text.
 | `CatalogSave` | userId, itemId |
 | `Report` | kind, targetId, reason, details, reporterId, status, note, resolvedAt |
 | `Site` | projectId, slug, status, liveVersionId, takedownReason, publishedAt |
-| `SiteVersion` | siteId, number, source, fileCount, totalBytes, previewTokenHash, previewExpiresAt |
+| `SiteVersion` | siteId, number, source, publishedAt (empty = draft), fileCount, totalBytes, previewTokenHash, previewExpiresAt |
 | `SiteFile` | versionId, path, sha256, size, contentType |
 | `MentorMessage` | userId, projectId, role, content, provider, createdAt |
 | `MentorUsage` | userId + day, count |
@@ -353,33 +356,60 @@ It is ignored in production.
 ## 9. Hosting (static sites)
 
 Default limits: ZIP 10 MB, unpacked 25 MB, one file 5 MB, 200 files, path 200 characters,
-3 sites per user, 5 versions per site.
+3 sites per user, 5 published versions per site, 200 KB for one file in the editor.
 
-- Allowed files: html, htm, css, js, mjs, json, txt, xml, webmanifest, map, svg, png, jpg, jpeg, gif,
-  webp, avif, ico, woff, woff2, ttf, otf. Content must match the extension.
-- Skipped silently: `__MACOSX`, `.DS_Store`, `Thumbs.db`, `desktop.ini`.
-- One outer folder is removed automatically. `index.html` is required.
-- File names from the ZIP never become paths on disk: content is stored under its SHA-256 and the
-  names live only in the database.
+### 9.1 From files to a site
 
-| Code | Text |
+- A project has one site. A site has at most one **draft** and up to five published versions. Every upload
+  and every save replaces the draft. Published versions never change, so going back always works. The
+  oldest one is removed when a sixth is published, never the one that is online.
+- Work continues from the draft, or else from the version that is online (also after going back).
+- Allowed files: html, htm, css, js, mjs, json, map, webmanifest, txt, md, xml, svg, png, jpg, jpeg, gif,
+  webp, avif, ico, woff, woff2, ttf, otf. Content must match the kind of file. Other files are left out and
+  listed for the user, they do not stop the upload.
+- Skipped silently: `__MACOSX`, `node_modules`, files that start with a dot, `Thumbs.db`, `desktop.ini`.
+- Outer folders are removed automatically. `index.html` is required (`Index.HTML` and `index.htm` count).
+- Place (GPS), camera and comment data are removed from JPEG, PNG and WebP pictures.
+- File names never become paths on disk: content is stored under its SHA-256 and the names live only in
+  the database. Content that no version uses any more is deleted at once.
+
+| Code | When |
 | --- | --- |
-| `ZIP_INVALID` | Bu ZIP fayl ochilmadi. Uni qaytadan yarat. |
-| `ZIP_TOO_BIG` | ZIP {max} MB dan katta. Rasmlarni kichraytir. |
-| `ZIP_BOMB` | Arxiv ichidagi fayllar juda katta ({max} MB dan oshdi). |
-| `ZIP_TOO_MANY` | Fayllar {max} tadan ko'p. |
-| `ZIP_PATH` | "{path}" nomli fayl xavfli yo'lga ega. Uni o'chir. |
-| `ZIP_LINK` | "{path}" havola fayl (symlink). Bunday fayllar mumkin emas. |
-| `ZIP_ENCRYPTED` | Arxiv parol bilan yopilgan. Parolsiz arxiv yarat. |
-| `FILE_TYPE` | "{path}" turi mumkin emas. |
-| `FILE_CONTENT` | "{path}" ichidagi ma'lumot kengaytmasiga mos emas. |
-| `FILE_TOO_BIG` | "{path}" {max} MB dan katta. |
-| `NO_INDEX` | index.html topilmadi. Bosh sahifa shu nom bilan bo'lsin. |
+| `ZIP_INVALID`, `ZIP_ENCRYPTED` | Damaged archive, wrong checksum, same name twice; archive with a password |
+| `ZIP_TOO_BIG`, `ZIP_BOMB`, `ZIP_TOO_MANY`, `FILE_TOO_BIG`, `SITE_TOO_BIG` | A limit, checked before unpacking and again while unpacking |
+| `ZIP_PATH` | A name that leaves the site (`../`, absolute, drive letter, control characters) |
+| `ZIP_LINK` | Symbolic link, device, pipe |
+| `FILE_TYPE`, `FILE_CONTENT` | Editor or picture with a wrong kind of file; content that does not match |
+| `NO_INDEX` | No `index.html` |
+| `SITE_LIMIT`, `SITE_TAKEN_DOWN` | Too many sites; stopped by an administrator |
+| `SLUG_FORMAT`, `SLUG_RESERVED`, `SLUG_TAKEN` | Wrong form; platform words and names of known services; used by somebody else |
 
-- Sites are served from `<slug>.<SITES_HOST>`, previews from `p-<token>.<SITES_HOST>`. That host never
-  receives platform cookies and never serves platform pages. In production it must be a different
+### 9.2 Editor on the phone
+
+Starts with a page that works (`examples/uz/site`). File chips, new file (`.html`, `.css`, `.js`), a row of
+symbols that are hard to type on a phone, "Saqlash va ko'rish" with the result below. Unsaved code is kept
+in the browser. Pictures from the gallery are made smaller on the phone (longest side 1600 px) before they
+are sent.
+
+### 9.3 Before publishing
+
+The draft is read once more. The user sees links to files that do not exist (also when only capital letters
+differ), password fields, card fields, phone numbers and secret keys in the code. Nothing is blocked, but a
+published page with password or card fields creates a report for administrators.
+
+### 9.4 Addresses and headers
+
+- Sites are served from `<slug>.<SITES_HOST>`, previews from `p-<40 random hex>.<SITES_HOST>`. That host
+  never receives platform cookies and never serves platform pages. In production it must be a different
   registered domain.
-- Every hosted page gets a small "Shikoyat" link. Admins can take a site down.
+- `/` = `index.html`, `/about` = `about.html`, `/blog` = redirect to `/blog/` = `blog/index.html`, anything
+  else = the site's own `404.html` or ours.
+- `nosniff`, `frame-ancestors` only the platform, camera, microphone, place and payment switched off,
+  `noindex` (children stay out of search results), no service workers (a stopped site must really stop),
+  ETag with `no-cache` for sites and `no-store` for previews.
+- Every published page gets a small "Shikoyat" link. A site stops for visitors when an administrator takes it
+  down (410), when its owner is blocked, unpublishes it or loses the parent's consent.
+- "Restore" gives permission back. The owner then publishes again with one tap.
 - `/server` is a "Tez orada" page. No user server code runs in this version. See `docs/server-plan.md`.
 
 ## 10. AI mentor
@@ -426,7 +456,7 @@ groups, not birth years. The first admin is made with `npm run make-admin -- <em
 | A4 | Private, loopback, link-local and metadata addresses, DNS changes and redirects to them are blocked. | `tests/unit/ssrf.test.ts` |
 | A5 | A server with a known mistake fails exactly the scenario that describes it. | `tests/unit/lab-check.test.ts` |
 | A6 | Zip-slip, bombs, links, wrong types and too many files are refused. | `tests/unit/zip.test.ts` |
-| A7 | A hosted site cannot read platform cookies and platform pages are not served on its host. | `tests/e2e/hosting.spec.ts` |
+| A7 | A hosted site cannot read platform cookies and platform pages are not served on its host. | `tests/e2e/hosting.spec.ts`, `tests/unit/proxy.test.ts` |
 | A8 | Under 16 cannot publish until a parent agrees; withdrawing hides everything again. | `tests/unit/consent.test.ts`, `tests/e2e/hosting.spec.ts` |
 | A9 | The mentor stops at the daily and money limits and never sends personal data or keys. | `tests/unit/mentor.test.ts` |
 | A10 | Admin pages and writes are closed to normal users; every admin write is in the audit log. | `tests/unit/admin.test.ts` |

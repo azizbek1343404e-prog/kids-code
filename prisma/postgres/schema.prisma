@@ -306,6 +306,7 @@ model SiteVersion {
   site             Site      @relation(fields: [siteId], references: [id], onDelete: Cascade)
   number           Int
   source           String // zip | code
+  publishedAt      DateTime? // null = draft, replaced by the next upload
   fileCount        Int
   totalBytes       Int
   previewTokenHash String?   @unique

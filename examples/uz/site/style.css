@@ -1,0 +1,31 @@
+/* Bu fayl sahifaning ko'rinishini belgilaydi. Ranglarni o'zgartirib ko'r. */
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #10231c;
+  color: #f4fff8;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  padding: 24px;
+  max-width: 480px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 44px;
+  margin: 0 0 12px;
+}
+
+button {
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 14px;
+  background: #ffd166;
+  color: #10231c;
+  font-size: 18px;
+  font-weight: 700;
+}

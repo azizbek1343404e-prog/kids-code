@@ -24,6 +24,8 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[id]'
       </PageHeader>
       <nav aria-label={t.doors} className="space-y-3">
         <Door href={`/projects/${project.id}/lab`} icon="card" title={t.lab} text={t.labText} />
+        <Door href={`/projects/${project.id}/site`} icon="globe" title={t.site} text={t.siteText} />
+        <Door href="/server" icon="server" title={t.server} text={t.serverText} />
       </nav>
       <Card>
         <NotesForm id={project.id} notes={project.notes} max={MAX_NOTES} t={{ notes: t.notes, notesHint: t.notesHint, notesPlaceholder: t.notesPlaceholder }} save={common.save} saved={common.saved} />

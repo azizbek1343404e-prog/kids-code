@@ -15,7 +15,9 @@ export function proxy(req: NextRequest): NextResponse {
     const label = host === SITES_HOST ? '_' : host.slice(0, -SITES_HOST.length - 1);
     const target = req.nextUrl.clone();
     target.pathname = `/hosted/${encodeURIComponent(label)}${pathname}`;
-    return NextResponse.rewrite(target);
+    const headers = new Headers(req.headers);
+    headers.set('x-kc-path', pathname);
+    return NextResponse.rewrite(target, { request: { headers } });
   }
   if (pathname === '/hosted' || pathname.startsWith('/hosted/')) return new NextResponse(null, { status: 404 });
   if (pathname.startsWith('/_next/')) return NextResponse.next();

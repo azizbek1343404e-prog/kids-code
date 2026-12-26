@@ -1,6 +1,7 @@
 import 'server-only';
 import { hash, verify } from '@node-rs/argon2';
 import { env } from '@/config/env';
+import { removingFiles } from '@/features/hosting/storage';
 import { Prisma } from '@/generated/prisma/client';
 import { isTooYoung } from '@/lib/age';
 import { randomToken, sha256 } from '@/lib/crypto';
@@ -112,8 +113,8 @@ export async function changePassword(user: SessionUser, current: string, passwor
 
 export async function deleteAccount(user: SessionUser, password: string): Promise<void> {
   await confirmPassword(user, password, 'password');
-  // Every table that belongs to a person is connected with onDelete: Cascade.
-  await db.user.delete({ where: { id: user.id } });
+  // Every table that belongs to a person is connected with onDelete: Cascade. Files of sites are on the disk.
+  await removingFiles({ version: { site: { project: { userId: user.id } } } }, () => db.user.delete({ where: { id: user.id } }));
 }
 
 /** Everything stored about the person, without secrets that only protect the account. */

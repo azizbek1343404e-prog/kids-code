@@ -55,6 +55,8 @@ test('a forgotten password is replaced through the email link', async ({ page })
   await page.context().clearCookies();
   await page.goto('/login');
   await page.getByRole('link', { name: 'Parolni unutdim' }).click();
+  // The login page has a field called "Email" too, so wait for the new page before typing.
+  await expect(page.getByRole('heading', { name: 'Parolni tiklash' })).toBeVisible();
   await page.getByLabel('Email').fill(email);
   await page.getByRole('button', { name: 'Havola yuborish' }).click();
   await expect(page.getByRole('status')).toBeVisible();

@@ -13,7 +13,7 @@ const dashboard = {
   projects: "Loyihalarim",
   newProject: "Yangi loyiha",
   empty: { title: "Hali loyiha yo'q", text: "Birinchisini ochsang, to'lov laboratoriyasi va sayt joylash shu yerda paydo bo'ladi." },
-  chips: { lab: "To'lov", site: "Sayt", labReady: "kalit bor", siteLive: "ishlayapti", none: "boshlanmagan" },
+  chips: { lab: "To'lov", site: "Sayt", labReady: "kalit bor", siteLive: "ishlayapti", siteDraft: "qoralama", none: "boshlanmagan" },
   progress: { title: "Yo'lim", text: "{done} / {total} qadam", open: "Yo'lni ochish" },
   badges: { title: "Nishonlarim", empty: "Birinchi nishon birinchi loyiha bilan keladi." },
   consent: {

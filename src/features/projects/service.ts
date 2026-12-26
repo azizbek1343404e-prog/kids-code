@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import { removingFiles } from '@/features/hosting/storage';
 import type { Project } from '@/generated/prisma/client';
 import { db } from '@/lib/db';
 import { AppError } from '@/lib/errors';
@@ -34,5 +35,5 @@ export async function updateProject(userId: string, projectId: string, data: z.i
 
 export async function deleteProject(userId: string, projectId: string): Promise<void> {
   await ownedProject(userId, projectId);
-  await db.project.delete({ where: { id: projectId } });
+  await removingFiles({ version: { site: { projectId } } }, () => db.project.delete({ where: { id: projectId } }));
 }

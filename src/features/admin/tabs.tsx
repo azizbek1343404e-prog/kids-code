@@ -1,7 +1,7 @@
 import { Tabs } from '@/components/ui/surface';
 import { getMessages } from '@/lib/i18n';
 
-const PATHS = { overview: '/admin', catalog: '/admin/catalog' } as const;
+const PATHS = { overview: '/admin', sites: '/admin/sites', catalog: '/admin/catalog' } as const;
 export type AdminTab = keyof typeof PATHS;
 
 /** Title and sections of the admin area. Every admin page starts with it. */

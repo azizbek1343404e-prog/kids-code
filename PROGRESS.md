@@ -9,16 +9,16 @@ Keep this file true. Update it in the same commit as the work.
 | 1 Foundation | done |
 | 2 Payment Lab | done |
 | 3 Catalog of free services | done |
-| 4 Free hosting | next |
-| 5 AI mentor | not started |
+| 4 Free hosting | done |
+| 5 AI mentor | next |
 | 6 Growth path, portfolio, admin | not started |
 | Handover | not started |
 
 ## Next exact step
 
-Stage 4: free hosting of static sites. Read section 9 of `docs/SPEC.md`. Tables `Site`, `SiteVersion`, `SiteFile`
-exist already. Build in this order: safe ZIP reader with its tests, storage by content hash, service and API,
-`src/app/hosted` with the separate host, screens, `docs/server-plan.md`.
+Stage 5: AI mentor. Read section 10 of `docs/SPEC.md`. Tables for it exist already. Build in this order: local checks
+(personal data, unsafe topics, serious situations) with tests, the demo mentor, the provider interface with the
+Claude API behind it, limits per day and per month, the chat page, "ask the mentor" links in the lab.
 
 ## Done
 
@@ -32,6 +32,10 @@ exist already. Build in this order: safe ZIP reader with its tests, storage by c
 
 - **Stage 3**: catalog with 48 services (33 verified, 15 unverified), search, filters, saved entries, "does it suit
   you?", alternatives, reports of outdated information, admin list and form. Seed file and `npm run db:seed`.
+
+- **Stage 4**: hosting of static sites. Safe ZIP reader, code editor for the phone, pictures from the gallery, preview,
+  publish, address, versions and going back, download, separate host, page check, reports, take down and
+  restore, `/server` ("Tez orada") and `docs/server-plan.md`.
 
 ## Decisions
 
@@ -68,6 +72,17 @@ exist already. Build in this order: safe ZIP reader with its tests, storage by c
 | Verified facts older than 90 days are marked as possibly outdated | Free tiers change often |
 | `npm run db:seed` never changes existing entries | Corrections of administrators must survive |
 | Nominatim (address search of OpenStreetMap) is not in the catalog | Its usage policy asks platforms not to offer it as a general service |
+| One draft per site, published versions never change | Going back always works, and saving often does not fill the disk |
+| Files of a kind that a site cannot use are left out and listed | A 14-year-old packs the whole folder. "Your .psd was not needed" helps more than an error |
+| GPS data is removed from pictures on the server | Children upload phone photos. The place where they live must not be in them |
+| Published sites are `noindex` | Children stay out of search results, and the host is useless for link spam |
+| Service workers are refused on the sites host | They would keep a page alive in browsers after it was taken down |
+| Pages with password or card fields are not blocked, but administrators get a report | Login pages are a normal exercise. A person has to look |
+| "Restore" does not put a site online by itself | Nothing goes online without the owner's own tap |
+| Editor is a plain text field with a row of symbols | Works with every phone keyboard and screen reader. Colours can come later |
+| Adding and deleting stored files happens one after another inside one process | Simple and safe for one copy of the app. More copies need a shared lock, see `src/features/hosting/storage.ts` |
+| Body of an upload is the file itself, not a form | It can be stopped as soon as it is too large |
+| User code on servers is only a plan (`docs/server-plan.md`): sleeping apps in gVisor sandboxes | The brief asks for it. Price of about 30, 235 and 1,360 USD a month for 100, 1,000 and 10,000 users, with assumptions that a closed test has to check |
 | Filters run in memory | The catalog is small, and both databases behave the same |
 | Next.js may not write `AGENTS.md` or stop a build to offer an upgrade | `CLAUDE.md` is the one guide. Updates are checked by hand, see `HANDOVER.md` |
 

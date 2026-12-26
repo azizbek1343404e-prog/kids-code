@@ -27,6 +27,7 @@ export default async function DashboardPage() {
   const next =
     latest && !withLab ? { ...steps.keys, text: format(steps.keys.text, { project: latest.name }), href: `/projects/${latest.id}/lab` }
     : withLab && paid === 0 ? { ...steps.payment, href: `/projects/${withLab.id}/lab?tab=pay` }
+    : latest && !projects.some((project) => project.site) ? { ...steps.site, href: `/projects/${latest.id}/site?tab=editor` }
     : null;
   const newProject = { name: projectText.name, namePlaceholder: projectText.namePlaceholder, nameHint: projectText.nameHint, create: projectText.create };
   return (
@@ -60,7 +61,7 @@ export default async function DashboardPage() {
                   </span>
                   <span className="flex flex-wrap gap-2">
                     <Pill tone={project.lab ? 'cyan' : 'neutral'} icon="key">{`${t.chips.lab}: ${project.lab ? t.chips.labReady : t.chips.none}`}</Pill>
-                    <Pill tone={project.site?.status === 'live' ? 'green' : 'neutral'} icon="globe">{`${t.chips.site}: ${project.site?.status === 'live' ? t.chips.siteLive : t.chips.none}`}</Pill>
+                    <Pill tone={project.site?.status === 'live' ? 'green' : 'neutral'} icon="globe">{`${t.chips.site}: ${project.site?.status === 'live' ? t.chips.siteLive : project.site ? t.chips.siteDraft : t.chips.none}`}</Pill>
                   </span>
                 </Link>
               </li>
