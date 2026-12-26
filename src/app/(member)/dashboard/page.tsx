@@ -19,17 +19,26 @@ export default async function DashboardPage() {
     db.project.findMany({ where: { userId: user.id }, orderBy: { updatedAt: 'desc' }, include: { lab: { select: { id: true } }, site: { select: { status: true } } } }),
     consentState(user),
   ]);
+  const steps = t.next;
+  const latest = projects[0];
+  const withLab = projects.find((project) => project.lab);
+  const paid = await db.labPayment.count({ where: { project: { userId: user.id }, status: 'paid' } });
+  /** The one thing to do now. The order follows the path of a beginner. */
+  const next =
+    latest && !withLab ? { ...steps.keys, text: format(steps.keys.text, { project: latest.name }), href: `/projects/${latest.id}/lab` }
+    : withLab && paid === 0 ? { ...steps.payment, href: `/projects/${withLab.id}/lab?tab=pay` }
+    : null;
   const newProject = { name: projectText.name, namePlaceholder: projectText.namePlaceholder, nameHint: projectText.nameHint, create: projectText.create };
   return (
     <div className="space-y-7">
       <h1 className="text-2xl sm:text-3xl">{format(t.hello, { nickname: user.nickname })}</h1>
 
-      {projects.length === 0 && (
+      {(next || !latest) && (
         <section aria-labelledby="next-title" className="glass space-y-4 border-lime/45 p-5 sm:p-6">
-          <p className="text-sm font-semibold text-lime">{t.next.label}</p>
-          <h2 id="next-title" className="text-xl">{t.next.project.title}</h2>
-          <p className="text-muted">{t.next.project.text}</p>
-          <NewProjectButton t={newProject} label={t.next.project.action} />
+          <p className="text-sm font-semibold text-lime">{steps.label}</p>
+          <h2 id="next-title" className="text-xl">{(next ?? steps.project).title}</h2>
+          <p className="text-muted">{(next ?? steps.project).text}</p>
+          {next ? <ButtonLink href={next.href} icon="arrow">{next.action}</ButtonLink> : <NewProjectButton t={newProject} label={steps.project.action} />}
         </section>
       )}
 

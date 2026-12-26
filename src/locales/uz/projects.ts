@@ -4,6 +4,7 @@ const projects = {
   nameHint: "Keyin o'zgartirsa bo'ladi.",
   create: { title: "Yangi loyiha", submit: "Ochish" },
   overview: "Umumiy",
+  doors: "Loyiha bo'limlari",
   lab: "To'lov laboratoriyasi",
   labText: "Sinov kaliti ol, to'lov qil, serveringni tekshir.",
   labShort: "To'lov",

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ActionButton } from '@/components/ui/dialog';
 import { Card, PageHeader } from '@/components/ui/surface';
+import { Door } from '@/features/projects/door';
 import { NotesForm, RenameProject } from '@/features/projects/forms';
 import { MAX_NOTES } from '@/features/projects/service';
 import { requireUser } from '@/lib/auth';
@@ -21,6 +22,9 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[id]'
       <PageHeader title={project.name} back={{ href: '/dashboard', label: common.nav.home }}>
         <RenameProject id={project.id} name={project.name} t={{ name: t.name, rename: t.rename }} save={common.save} />
       </PageHeader>
+      <nav aria-label={t.doors} className="space-y-3">
+        <Door href={`/projects/${project.id}/lab`} icon="card" title={t.lab} text={t.labText} />
+      </nav>
       <Card>
         <NotesForm id={project.id} notes={project.notes} max={MAX_NOTES} t={{ notes: t.notes, notesHint: t.notesHint, notesPlaceholder: t.notesPlaceholder }} save={common.save} saved={common.saved} />
       </Card>
