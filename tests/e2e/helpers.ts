@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Page } from '@playwright/test';
@@ -31,6 +32,13 @@ export async function newUser(page: Page, { age = 18, nickname = freshName() }: 
   const email = `${nickname}@example.com`;
   await api(page, '/api/auth/signup', { nickname, email, birthYear: bornFor(age), password: PASSWORD });
   return { nickname, email };
+}
+
+/** The way the owner does it on a real server: "npm run make-admin -- <email>". */
+export async function newAdmin(page: Page): Promise<void> {
+  const { email } = await newUser(page);
+  const settings = { APP_ENV: 'test', APP_URL: 'http://localhost:3100', APP_SECRET: 'browser-test-secret-browser-test-secret', DATABASE_URL: 'file:./data/e2e/test.db', DATA_DIR: './data/e2e' };
+  execFileSync(process.execPath, ['--conditions=react-server', '--import', 'tsx', 'scripts/make-admin.ts', email], { env: { ...process.env, ...settings } });
 }
 
 export async function newProject(page: Page, name = 'Kitob dokoni'): Promise<string> {

@@ -43,7 +43,7 @@ for (const { language, tab, command, file, port, button } of [
 
     // Tell the lab where the server is.
     await page.getByRole('link', { name: 'Serverni ulash' }).click();
-    await page.getByText('Oʻz serverim').click();
+    await page.getByRole('radio', { name: /Oʻz serverim/ }).check();
     await page.getByLabel('Server manzili').fill('http://169.254.169.254');
     await page.getByRole('button', { name: 'Saqlash' }).click();
     await expect(page.getByText(/ichki tarmoq/).first()).toBeVisible();

@@ -212,7 +212,7 @@ checked with Zod, JSON stored as text.
 | `LabLog` | projectId, paymentId, runId, provider, operation, url, auth, request, response, status, durationMs, error |
 | `LabCheckRun` | projectId, provider, total, passed, results |
 | `SampleOrder`, `SampleTransaction` | State of the built-in sample server, per project |
-| `CatalogItem` | slug, name, category, summary, gives, limits, duration, durationMonths, cardNeeded, minAge, parentConsent, officialUrl, sourceUrl, checkedAt, status, alternativeSlug |
+| `CatalogItem` | slug, name, category, summary, gives, limits, duration, longTerm, cardNeeded, minAge (null = unknown, 0 = no account), parentConsent, ageNote, officialUrl, sourceUrl, checkedAt, status, alternativeSlug, hidden |
 | `CatalogSave` | userId, itemId |
 | `Report` | kind, targetId, reason, details, reporterId, status, note, resolvedAt |
 | `Site` | projectId, slug, status, liveVersionId, takedownReason, publishedAt |
@@ -329,14 +329,26 @@ It is ignored in production.
 
 ## 8. Catalog
 
-- Categories: hosting, database, ai, sms, email, maps, storage, domain, student, tools.
-- Fields: what you get, limits, duration, card needed (yes / no / unknown), minimum age (number or
-  unknown), parent consent (yes / no / unknown), official link, last checked date, status.
+- Categories: hosting, database, ai, sms, email, maps, data, storage, domain, student, tools.
+- Fields: what you get, limits, duration, longer than 1 month (yes / no), card needed (yes / no / unknown),
+  minimum age (number, 0 = no account needed, or unknown), parent consent (yes / no / unknown), age note,
+  official link, page the facts were read on, last checked date, status, alternative, hidden.
 - `verified` only when an official page or the provider's official repository was read on the shown
-  date. Otherwise `unverified`, and unknown fields say so. Numbers are never invented.
-- Filters: no card, 13+, with a parent, longer than 1 month. Search ignores case and apostrophe style.
-- When the minimum age is higher than the user's age: the rule is shown and an alternative that fits
-  is linked.
+  date. The form refuses "verified" without a page and a date. Otherwise `unverified`, without any numbers.
+- Facts older than 90 days get the notice "may be outdated", and the admin list marks them.
+- Start page: search, filters, "what do you need?" tiles and services that need no account. With a search or
+  filter: category row, count and a list of cards. Everything works through links, also without JavaScript.
+- Filters: no card, 13+, with a parent, longer than 1 month, saved (signed in). Unknown values never pass a
+  filter. Search ignores case and apostrophe style and keeps the filters.
+- "Does it suit you?" for signed-in users: fits, fits after this year's birthday, too young, with a parent,
+  unknown. Only the birth year is known, so nobody is told "you may" before a birthday.
+- When the age rule does not fit or a card is needed: the rule is shown together with an alternative without a
+  card that fits the age (the one chosen by the admin, then a verified one of the same category). If there is
+  none, our own tools are offered.
+- Save: `POST` / `DELETE /api/catalog/[id]/save`. Report: `/report?kind=catalog&id=…`, open to guests, at most
+  10 reports an hour from one address. The same page serves sites and portfolios.
+- First entries live in `prisma/catalog.ts`. `npm run db:seed` adds missing ones and never touches entries that
+  exist. `npm run db:seed -- --overwrite` puts the texts of the file back.
 
 ## 9. Hosting (static sites)
 

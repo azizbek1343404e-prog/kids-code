@@ -8,17 +8,17 @@ Keep this file true. Update it in the same commit as the work.
 | --- | --- |
 | 1 Foundation | done |
 | 2 Payment Lab | done |
-| 3 Catalog of free services | next |
-| 4 Free hosting | not started |
+| 3 Catalog of free services | done |
+| 4 Free hosting | next |
 | 5 AI mentor | not started |
 | 6 Growth path, portfolio, admin | not started |
 | Handover | not started |
 
 ## Next exact step
 
-Stage 3: catalog. Read section 8 of `docs/SPEC.md`. Collect facts from official pages only (many companies keep
-their docs in public GitHub repositories), write them into `prisma/seed.ts`, then build `/catalog`, saving,
-"report outdated info" and the admin form.
+Stage 4: free hosting of static sites. Read section 9 of `docs/SPEC.md`. Tables `Site`, `SiteVersion`, `SiteFile`
+exist already. Build in this order: safe ZIP reader with its tests, storage by content hash, service and API,
+`src/app/hosted` with the separate host, screens, `docs/server-plan.md`.
 
 ## Done
 
@@ -29,6 +29,9 @@ their docs in public GitHub repositories), write them into `prisma/seed.ts`, the
 - **Stage 2**: Payment Lab. Safe outgoing HTTP client, Payme style and Click style protocol, built-in sample
   shop, test checkout with five cards, 25 + 15 check scenarios with explanations, log with replay, four
   runnable examples (site and Telegram bot in Python and Node.js), all covered by tests that start the examples.
+
+- **Stage 3**: catalog with 48 services (33 verified, 15 unverified), search, filters, saved entries, "does it suit
+  you?", alternatives, reports of outdated information, admin list and form. Seed file and `npm run db:seed`.
 
 ## Decisions
 
@@ -57,6 +60,16 @@ their docs in public GitHub repositories), write them into `prisma/seed.ts`, the
 | Check: at most 60 seconds, stops after two connection problems in a row | One clear cause instead of thirty red lines |
 | Logged bodies are cut to 8 000 characters, keys are masked | The log is for reading, not for storage |
 | Example files are called `dokon` and `bot`, not `site` | `site.py` could hide a module of Python itself |
+| Catalog facts only from official docs or repositories; what was seen only in search results stays unverified and has no numbers | Search results may be old. One exception: a stricter age rule seen there is shown, because that is the safe side |
+| "Shartlarda so'ralmagan" when the terms do not mention parents | The honest wording. It does not say that a parent is not needed |
+| Unknown card and age values are shown as unknown and never pass a filter | A child must not be told "no card" when nobody checked it |
+| Nobody is told "you may" before the birthday of this year | Only the birth year is known |
+| Extra catalog categories `data` (open data without an account) and `tools` | They are the easiest first projects |
+| Verified facts older than 90 days are marked as possibly outdated | Free tiers change often |
+| `npm run db:seed` never changes existing entries | Corrections of administrators must survive |
+| Nominatim (address search of OpenStreetMap) is not in the catalog | Its usage policy asks platforms not to offer it as a general service |
+| Filters run in memory | The catalog is small, and both databases behave the same |
+| Next.js may not write `AGENTS.md` or stop a build to offer an upgrade | `CLAUDE.md` is the one guide. Updates are checked by hand, see `HANDOVER.md` |
 
 ## Must be confirmed by a lawyer before launch
 
@@ -103,4 +116,40 @@ Tools named in the lab:
 - GitHub Codespaces: 120 hours a month, public ports, 13+: read on 2026-12-26 in github.com/github/docs.
   That it is comfortable in a phone browser was **not** tried.
 
-Catalog facts are listed here when stage 3 is done.
+Catalog, 15 entries. Their official pages could not be opened from the development environment, so they are shown
+as "Tekshirilmagan", without numbers. Read the page, correct the entry in `/admin/catalog` (and in
+`prisma/catalog.ts`), then mark it as verified:
+
+vercel, netlify, render, deno-deploy, firebase, turso, upstash-redis, gemini-api, telegram-bot, twilio, resend,
+brevo, markaziy-bank-kurslari, jetbrains-students, figma-education.
+
+Age rules seen only in search results of the official pages: gemini-api 18, jetbrains-students 13 with a parent,
+figma-education 13.
+
+## Catalog sources
+
+Read on 2026-12-26. Companies publish their documentation in these repositories; the page of every entry is in
+`prisma/catalog.ts`.
+
+| Repository | Commit | Date of the commit | Entries |
+| --- | --- | --- | --- |
+| github/docs | 4810584 | 2026-12-23 | github, github-pages, github-releases, github-copilot-free, github-student-pack, github-codespaces, github-actions |
+| cloudflare/cloudflare-docs | f49b5fc | 2026-12-25 | cloudflare-pages, -workers, -d1, -workers-ai, -email, -r2, -quick-tunnel |
+| supabase/supabase | 9824607 | 2026-12-25 | supabase |
+| neondatabase/website | 21a3c2c | 2026-12-26 | neon |
+| mongodb/docs | f40b282 | 2026-12-23 | mongodb-atlas |
+| get-convex/convex-backend | 632fb26 | 2026-12-26 | convex |
+| appwrite/website | 2381902 | 2026-09-02 | appwrite |
+| huggingface/hub-docs | 1744f02 | 2026-12-22 | hugging-face-spaces |
+| OpenRouterTeam/docs | d4f3361 | 2026-12-26 | openrouter |
+| cohere-ai/cohere-developer-experience | 986577d | 2026-12-18 | cohere |
+| MicrosoftDocs/azure-docs | 2b343c0 | 2026-12-24 | azure-students, azure-students-starter |
+| is-a-dev/register | 896548e | 2026-12-26 | is-a-dev |
+| js-org/js.org | 9b5369d | 2026-12-25 | js-org |
+| hyperknot/openfreemap | 6166504 | 2026-12-20 | openfreemap |
+| openstreetmap/owg-website | 2fe2a37 | 2026-12-18 | openstreetmap |
+| open-meteo/open-meteo | 6bf4270 | 2026-12-24 | open-meteo |
+| axllent/mailpit | 1f1ccd0 | 2026-12-13 | mailpit |
+| ollama/ollama | 09eb4b8 | 2026-12-25 | ollama |
+| microsoft/vscode-docs | 98fd20e | 2026-12-20 | vscode-web |
+| pythonanywhere/help_pages | f425d43 | 2026-11-17 | pythonanywhere |

@@ -238,10 +238,9 @@ model CatalogItem {
   gives           String // what you get, one point per line
   limits          String    @default("") // one point per line
   duration        String    @default("")
-  durationMonths  Int? // null = no end date or unknown, see duration
   longTerm        Boolean   @default(false) // longer than one month
   cardNeeded      String    @default("unknown") // yes | no | unknown
-  minAge          Int? // null = unknown
+  minAge          Int? // null = unknown, 0 = no account needed
   parentConsent   String    @default("unknown") // yes | no | unknown
   ageNote         String    @default("")
   officialUrl     String

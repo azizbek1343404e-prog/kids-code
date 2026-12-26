@@ -1,6 +1,6 @@
-import { api, expectAccessible, newProject, newUser, test } from './helpers';
+import { api, expectAccessible, newAdmin, newProject, newUser, test } from './helpers';
 
-const PUBLIC = ['/', '/signup', '/login', '/forgot-password', '/reset-password?token=eskirgan', '/privacy', '/consent/eskirgan', '/yoq-sahifa', '/pay/click?service_id=1'];
+const PUBLIC = ['/', '/signup', '/login', '/forgot-password', '/reset-password?token=eskirgan', '/privacy', '/consent/eskirgan', '/yoq-sahifa', '/pay/click?service_id=1', '/catalog', '/catalog?category=hosting&card=1', '/catalog?q=yoqnarsa', '/catalog/github-pages', '/catalog/vercel'];
 
 test('public pages work for everybody', async ({ page }) => {
   for (const path of PUBLIC) {
@@ -37,10 +37,22 @@ test('payment lab works for everybody', async ({ page }) => {
   }
 });
 
+test('admin pages work for everybody', async ({ page }) => {
+  await newAdmin(page);
+  for (const path of ['/admin', '/admin/catalog', '/admin/catalog/new']) {
+    await page.goto(path);
+    await expectAccessible(page);
+  }
+  await page.goto('/admin/catalog');
+  await page.getByRole('link', { name: /^Tahrirlash/ }).first().click();
+  await page.getByRole('heading', { name: 'Xizmatni tahrirlash' }).waitFor();
+  await expectAccessible(page);
+});
+
 test('large screens work too', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await newUser(page);
-  for (const path of ['/', '/dashboard', '/settings']) {
+  for (const path of ['/', '/dashboard', '/settings', '/catalog']) {
     await page.goto(path);
     await expectAccessible(page);
   }

@@ -1,4 +1,6 @@
+import admin from './admin';
 import auth from './auth';
+import catalog from './catalog';
 import common from './common';
 import consent from './consent';
 import dashboard from './dashboard';
@@ -8,12 +10,13 @@ import lab from './lab';
 import landing from './landing';
 import privacy from './privacy';
 import projects from './projects';
+import reports from './reports';
 import settings from './settings';
 
 /**
  * All texts in Uzbek (Latin). To add a language, copy this folder, translate the values and
  * register it in src/lib/i18n.ts. TypeScript reports every missing text.
  */
-const uz = { auth, common, consent, dashboard, emails, errors, lab, landing, privacy, projects, settings };
+const uz = { admin, auth, catalog, common, consent, dashboard, emails, errors, lab, landing, privacy, projects, reports, settings };
 
 export default uz;

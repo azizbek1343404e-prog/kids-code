@@ -30,6 +30,10 @@ the terminal where `npm run dev` runs and saved in `data/outbox.jsonl`.
 2. In the project open "To'lov laboratoriyasi" and take the test keys.
 3. Choose "Namuna server" and make a payment with the "Muvaffaqiyatli" card.
 
+**Your own code in the lab**: open "Kod", copy an example into a file and start it (`python dokon.py` or
+`node dokon.mjs`). In development the lab may call `localhost`, so write `http://localhost:8000` as the
+address of your server. The addresses it may call are listed in `LAB_DEV_HOSTS` in `.env`.
+
 **Admin panel**: sign up first, then run `npm run make-admin -- your@email` and open `/admin`.
 
 **Hosted sites** open on `http://<name>.sites.localhost:3000`. Chrome, Edge and Firefox understand
@@ -48,6 +52,7 @@ such addresses without any setup. Safari does not: add the name to `/etc/hosts` 
 | `npm run build`, `npm start` | Production build and server |
 | `npm run check` | Lint, typecheck, unit tests and build in one go |
 | `npm run db:new -- <name>` | New migration for SQLite and PostgreSQL after editing `prisma/schema.prisma` |
+| `npm run db:seed` | Adds catalog entries that are missing. `-- --overwrite` puts the texts of `prisma/catalog.ts` back |
 | `npm run make-admin -- <email>` | Gives an account the admin role |
 
 The first `npm run e2e` on a new computer needs a browser: `npx playwright install chromium`.

@@ -88,6 +88,8 @@ const errors = {
   LIMIT_VALUE: "{min} dan {max} gacha butun son yoz.",
   SLUG_INVALID: "Kichik lotin harfi, raqam va chiziqcha ishlat.",
   LINK_INVALID: "https:// bilan boshlanadigan to'liq manzil yoz.",
+  SOURCE_NEEDED: "Tekshirilgan deb belgilash uchun o'qilgan rasmiy sahifani yoz.",
+  CHECK_DATE_NEEDED: "Rasmiy sahifa o'qilgan kunni yoz. U kelajakda bo'lmasin.",
 };
 
 export default errors;

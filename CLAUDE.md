@@ -30,7 +30,7 @@ In a Claude cloud session the browser is already installed: never run `playwrigh
 
 | Folder | What is inside |
 | --- | --- |
-| `src/app/(public)`, `(member)`, `(admin)` | Pages. Groups only choose the frame around the page |
+| `src/app/(public)`, `(open)`, `(member)`, `(admin)` | Pages. Groups only choose the frame around the page. `(open)` = guests and members |
 | `src/app/api` | Thin route handlers: check input, call a service |
 | `src/app/hosted` | Files of user sites. Reachable only through the sites host, see `src/proxy.ts` |
 | `src/features/<name>` | Rules and components of one feature: `service.ts`, `schema.ts`, `*.tsx` |
@@ -39,7 +39,7 @@ In a Claude cloud session the browser is already installed: never run `playwrigh
 | `src/config` | Product name, environment settings |
 | `src/locales/uz` | Every visible word |
 | `examples` | Code that users copy. It must run as it is, tests start it |
-| `prisma` | Schema and migrations for SQLite, `prisma/postgres` is generated |
+| `prisma` | Schema and migrations for SQLite, `prisma/postgres` is generated. `catalog.ts` = first catalog entries |
 | `tests/unit`, `tests/e2e` | Vitest, Playwright |
 
 ## How to
