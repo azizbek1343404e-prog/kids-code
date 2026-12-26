@@ -1,0 +1,18 @@
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+# local data
+/prisma/*.db
+/prisma/*.db-journal
+/data/
+*.log
+.DS_Store
