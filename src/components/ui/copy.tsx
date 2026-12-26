@@ -46,17 +46,17 @@ export function CopyButton({ value, label, small = true, variant = 'secondary' }
   );
 }
 
-/** A value such as a key: readable, selectable, one tap to copy, hidden when it is secret. */
-export function CopyValue({ label, value, secret }: { label: string; value: string; secret?: boolean }) {
+/** A value such as a key or a command: readable, selectable, one tap to copy, hidden when it is secret. */
+export function CopyValue({ label, value, secret }: { label?: string; value: string; secret?: boolean }) {
   const { text, toast } = useUi();
   const [visible, setVisible] = useState(!secret);
   const hydrated = useHydrated();
   return (
     <div className="space-y-1.5">
-      <p className="text-sm text-dim">{label}</p>
+      {label && <p className="text-sm text-dim">{label}</p>}
       <div className="flex items-stretch gap-2">
         <code className="control flex min-w-0 flex-1 items-center font-mono text-sm break-all" data-value={value}>
-          {visible ? value : `${value.slice(0, 5)}${'•'.repeat(12)}`}
+          {visible ? value : `${value.slice(0, 5)}${'•'.repeat(8)}`}
         </code>
         {secret && (
           <button type="button" disabled={!hydrated} aria-pressed={visible} aria-label={`${visible ? text.hide : text.show}: ${label}`} onClick={() => setVisible(!visible)} className="grid min-h-12 w-12 shrink-0 place-items-center rounded-control border border-line-strong text-muted hover:text-text">
@@ -66,7 +66,7 @@ export function CopyValue({ label, value, secret }: { label: string; value: stri
         <button
           type="button"
           disabled={!hydrated}
-          aria-label={`${text.copy}: ${label}`}
+          aria-label={`${text.copy}: ${label ?? value}`}
           onClick={async () => ((await copyText(value)) ? toast(text.copied) : toast(text.copyFailed, 'error'))}
           className="grid min-h-12 w-12 shrink-0 place-items-center rounded-control border border-line-strong text-muted hover:text-text"
         >

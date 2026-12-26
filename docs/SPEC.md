@@ -166,13 +166,14 @@ projects answer 404, never 403, so ids cannot be probed.
 | `PATCH /api/projects/[id]` | owner | name?, notes? | |
 | `DELETE /api/projects/[id]` | owner | - | |
 | `POST /api/projects/[id]/lab` | owner | - | Creates test keys once, then returns the same ones. |
-| `PATCH /api/projects/[id]/lab` | owner | mode, baseUrl or three URLs, accountField, check settings | |
+| `PATCH /api/projects/[id]/lab` | owner | mode, baseUrl or three URLs, accountField | Addresses are checked before they are saved. |
 | `POST /api/projects/[id]/lab/rotate` | owner | - | New secrets, same merchant id. |
 | `POST /api/projects/[id]/lab/payments` | owner | provider, orderId, amount | Returns the checkout link. |
-| `POST /api/projects/[id]/lab/check` | owner | provider | Runs all scenarios. 30 per hour per project. |
+| `POST /api/projects/[id]/lab/check` | owner | provider, checkMode auto or manual, checkOrders, checkPrice | Runs all scenarios. 30 per hour per project. |
+| `GET /api/projects/[id]/lab/example?lang=&kind=` | owner | - | Example code as a file with the project's keys. |
 | `POST /api/projects/[id]/lab/logs/[logId]/replay` | owner | - | Sends the same request again. |
 | `DELETE /api/projects/[id]/lab/logs` | owner | - | Clears the log. |
-| `POST /api/pay` | anyone | provider, params, card | Runs the checkout. 60 per hour per project. |
+| `POST /api/pay` | anyone | provider, link, card | Runs the checkout. 60 per hour per project. |
 | `POST /api/pay/[id]/retry` | anyone with the link | - | Retries an unperformed payment, or expires it after 12 hours. |
 | `POST` / `DELETE /api/catalog/[id]/save` | user | - | |
 | `POST /api/reports` | anyone | kind, targetId, reason, details | 10 per hour per network. |
@@ -239,7 +240,7 @@ Facts and where they come from are listed in `PROGRESS.md` under "Payment facts"
 
 1. One tap, "Sinov kalitlarini ol": merchant id (24 hex), key, service id, merchant number, secret.
    Keys never expire. "Kalitni yangilash" replaces the secrets at once after a confirmation.
-2. Choose where requests go:
+2. Choose where requests go (a new lab starts with the sample server):
    - **Namuna server**: a correct built-in server. Nothing to install, works on a phone.
    - **O'z serverim**: one address. The lab adds `/payme`, `/click/prepare`, `/click/complete`.
      Each address can also be written separately.
@@ -301,7 +302,8 @@ Complete, complete, repeated complete, prepare for a paid order, payment failed 
 complete after cancel.
 
 Each result: pass, fail or skipped, what was expected, what came back, why it matters, how to fix it.
-If the server cannot be reached the other scenarios are skipped, not failed one by one.
+If the server cannot be reached the other scenarios are skipped, not failed one by one. The page shows
+mistakes first and open; passed scenarios are folded. A run takes at most 60 seconds.
 
 ### 7.6 Log
 
@@ -310,8 +312,11 @@ Actions: replay, ask the mentor. The newest 300 entries per project are kept. Ke
 
 ### 7.7 Example code
 
-Python and Node.js, for a website and a Telegram bot. One file each, standard library only, real keys
-filled in, "Nusxa olish" button. Automated tests start every example and run the full check on it.
+Python and Node.js, for a website and a Telegram bot: `examples/uz/<language>/{dokon,bot}`. One file each,
+standard library only, the project's own keys filled in, "Kodni nusxalash" and "Faylni yuklab olish". The
+payment part is the same in both files. Steps below the code: save, run, make public (a Cloudflare quick tunnel; not
+needed when the lab runs on the same computer), connect, check. Automated tests start every example and run
+the full check on it.
 
 ### 7.8 Outgoing calls (SSRF protection)
 

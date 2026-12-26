@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ButtonLink } from '@/components/ui/button';
-import { CodeBlock } from '@/components/ui/copy';
+import { CodeBlock, CopyValue } from '@/components/ui/copy';
 import { Card, CardTitle, Notice, Tabs } from '@/components/ui/surface';
 import { env } from '@/config/env';
 import type { LabAccount } from '@/generated/prisma/client';
@@ -34,12 +34,12 @@ export async function ExamplesTab({ lab, language, kind }: { lab: LabAccount; la
         <ol className="space-y-5">
           <Step number={1}><p>{format(t.steps.save, { file })}</p></Step>
           {kind === 'bot' && <Step number={2}><p>{t.steps.token}</p></Step>}
-          <Step number={kind === 'bot' ? 3 : 2}><p>{t.steps.run}</p><CodeBlock code={run} /></Step>
+          <Step number={kind === 'bot' ? 3 : 2}><p>{t.steps.run}</p><CopyValue value={run} /></Step>
           <Step number={kind === 'bot' ? 4 : 3}>
             {local ? (
-              <><p>{t.steps.local}</p><CodeBlock code={`http://${env().LAB_DEV_HOSTS[0]}`} /></>
+              <><p>{t.steps.local}</p><CopyValue value={`http://${env().LAB_DEV_HOSTS[0]}`} /></>
             ) : (
-              <><p>{t.steps.public}</p><CodeBlock code={`cloudflared tunnel --url http://localhost:${EXAMPLE_PORT}`} /><p className="text-sm text-muted">{t.steps.publicNote}</p></>
+              <><p>{t.steps.public}</p><CopyValue value={`cloudflared tunnel --url http://localhost:${EXAMPLE_PORT}`} /><p className="text-sm text-muted">{t.steps.publicNote}</p></>
             )}
           </Step>
           <Step number={kind === 'bot' ? 5 : 4}><p>{t.steps.connect}</p><ButtonLink href={base} variant="secondary" small>{t.connectAction}</ButtonLink></Step>

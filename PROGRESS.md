@@ -7,8 +7,8 @@ Keep this file true. Update it in the same commit as the work.
 | Stage | State |
 | --- | --- |
 | 1 Foundation | done |
-| 2 Payment Lab | next |
-| 3 Catalog of free services | not started |
+| 2 Payment Lab | done |
+| 3 Catalog of free services | next |
 | 4 Free hosting | not started |
 | 5 AI mentor | not started |
 | 6 Growth path, portfolio, admin | not started |
@@ -16,14 +16,19 @@ Keep this file true. Update it in the same commit as the work.
 
 ## Next exact step
 
-Stage 2: `src/features/lab`. Start with the safe outgoing HTTP client and its tests, then the engine for
-Payme style and Click style, then the screens. Build from section 7 of `docs/SPEC.md`.
+Stage 3: catalog. Read section 8 of `docs/SPEC.md`. Collect facts from official pages only (many companies keep
+their docs in public GitHub repositories), write them into `prisma/seed.ts`, then build `/catalog`, saving,
+"report outdated info" and the admin form.
 
 ## Done
 
 - **Stage 1**: design system, landing page, sign-up, login, logout, password reset, parent consent by email,
   dashboard, projects (create, rename, notes, delete), settings (password, export, delete account), privacy
   page, database for all stages (SQLite and PostgreSQL migrations), unit and browser tests.
+
+- **Stage 2**: Payment Lab. Safe outgoing HTTP client, Payme style and Click style protocol, built-in sample
+  shop, test checkout with five cards, 25 + 15 check scenarios with explanations, log with replay, four
+  runnable examples (site and Telegram bot in Python and Node.js), all covered by tests that start the examples.
 
 ## Decisions
 
@@ -41,6 +46,17 @@ Payme style and Click style, then the screens. Build from section 7 of `docs/SPE
 | Uploaded files are stored by content hash, names only in the database | A file name from a ZIP can never become a path on our disk |
 | Locale files use plain `'` and `"` | They are on every keyboard. `uzbekLetters()` turns them into ʻ ʼ “ ” |
 | One project has notes, one lab and one site | Simple to understand on a phone |
+| A new lab uses the built-in sample server | The next tap is already the first payment, also on a phone without a computer |
+| A payment whose last call failed stays open and can be retried | The same happens in reality. The learner fixes the server and presses the button again |
+| "Time is over" card skips the 12 hours | We cannot move the clock of somebody's server, so the lab shows the wait and sends the real cancellation |
+| Click style failures are always sent as `error=-1` | Which negative codes the real system uses is not verified. The shop must only look at the sign |
+| The check sends the amount as `1000.00` and as `1000` | The exact format is not verified, and a signature must be built from the text as it came |
+| After a cancelled payment the order can be paid again; after a refund it is closed | The simplest rule that never sells twice |
+| Orders `KC-TEST-…` at 1 000 so'm exist in the examples by themselves | The check needs no preparation. The code says to delete these lines in a real shop |
+| Names are resolved by our own DNS question and the connection goes to the checked address | A second DNS answer cannot lead into a private network |
+| Check: at most 60 seconds, stops after two connection problems in a row | One clear cause instead of thirty red lines |
+| Logged bodies are cut to 8 000 characters, keys are masked | The log is for reading, not for storage |
+| Example files are called `dokon` and `bot`, not `site` | `site.py` could hide a module of Python itself |
 
 ## Must be confirmed by a lawyer before launch
 
@@ -48,6 +64,43 @@ Payme style and Click style, then the screens. Build from section 7 of `docs/SPE
 - The privacy page text and the rules for storing personal data of citizens (location of servers).
 - The product name: "KIDSCODE" may be somebody's trademark. It is one value in `src/config/product.ts`.
 
+## Payment facts
+
+The lab imitates two protocols. `developer.help.paycom.uz` and `docs.click.uz` could not be opened from the
+development environment on 2026-12-26 (its network blocks them), so facts have two levels.
+
+**Read in official sample code** (github.com/PayComUz/paycom-integration-php-template,
+github.com/click-llc/click-integration-php and click-integration-django):
+
+- Payme: Basic auth with the login `Paycom`; errors -32504, -32400, -32600, -32601, -31001, -31003, -31007,
+  -31008, -31050; states 1, 2, -1, -2; 43 200 000 ms lifetime; reasons 1, 2, 3, 4, 5, 10; fields of all six
+  answers; `GetStatement` filters by the time of the payment system, both ends included; repeated calls get
+  the first answer; an expired transaction gets reason 4 and -31008.
+- Click: both md5 formulas; error codes 0 and -1 … -9; order of checks; amount compared with 0.01 tolerance;
+  form fields of Prepare and Complete; `error` may come back as text.
+
+**Seen only in search extracts of the official pages** (read them again when the sites can be opened):
+
+- Payme: every answer must be HTTP 200; -32300 and -32700; -31050 … -31099 for account problems with the
+  field name in `data`; checkout link `base64(m=…;ac.x=…;a=…;l=…;c=…)`; an unfinished transaction is
+  cancelled after 12 hours.
+- Click: payment link parameters `service_id`, `merchant_id`, `amount`, `transaction_param`, `return_url`;
+  a negative `error` in Complete means the payment failed and the shop answers -9.
+
 ## Not verified
 
-Payment facts are listed here when stage 2 is done, catalog facts when stage 3 is done.
+Payments:
+
+- Payme: how often and how long failed calls are repeated, time limits, allowed ports, IP addresses of the
+  service, the reason code sent when the card has no money (we send 2) or the buyer cancels (we send 3), who
+  sends the cancellation after 12 hours, whether an expired card stops the payment before CreateTransaction.
+- Click: the negative codes in Complete, the text format of `amount`, repeated Prepare calls, time limits,
+  IP addresses, behaviour with an expired card.
+
+Tools named in the lab:
+
+- `cloudflared tunnel --url …` without an account: read on 2026-12-26 in github.com/cloudflare/cloudflare-docs.
+- GitHub Codespaces: 120 hours a month, public ports, 13+: read on 2026-12-26 in github.com/github/docs.
+  That it is comfortable in a phone browser was **not** tried.
+
+Catalog facts are listed here when stage 3 is done.

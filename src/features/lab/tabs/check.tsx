@@ -55,39 +55,54 @@ export async function CheckTab({ lab, provider }: { lab: LabAccount; provider: P
             <p className="text-sm text-dim">{format(t.check.when, { time: formatDateTime(run.createdAt) })}</p>
           </div>
           <Notice tone={run.passed === run.total ? 'success' : 'warning'}>{run.passed === run.total ? t.check.allPassed : t.check.someFailed}</Notice>
-          <ul className="space-y-2.5">
-            {results.map((result) => {
-              const text = texts[result.id];
-              if (!text) return null;
-              const look = LOOK[result.status];
-              return (
-                <li key={result.id}>
-                  <details open={result.id === firstFailed} className="group glass overflow-hidden" data-scenario={result.id} data-status={result.status}>
-                    <summary className="flex min-h-13 items-center gap-3 px-4 py-3">
-                      <span className="min-w-0 flex-1 font-medium">{text.title}</span>
-                      <Pill tone={look.tone} icon={look.icon}>{t.check.statuses[result.status]}</Pill>
-                      <Icon name="plus" className="size-5 text-dim group-open:rotate-45" />
-                    </summary>
-                    <dl className="space-y-3.5 border-t border-line px-4 py-4">
-                      <Row label={t.check.expected}>{text.expect}</Row>
-                      {result.got && <Row label={t.check.got} strong>{describeGot(provider, result.got)}</Row>}
-                      {result.status === 'skip' && <Row label={t.check.got}>{result.waitsFor ? format(t.check.waitsFor, { title: texts[result.waitsFor]?.title ?? '' }) : t.check.stopped}</Row>}
-                      <Row label={t.check.why}>{text.why}</Row>
-                      <Row label={t.check.fix}>{format(text.fix, { field: lab.accountField })}</Row>
-                      {result.logId && (
-                        <Link href={`${base}?tab=log&log=${result.logId}`} className="inline-flex min-h-11 items-center gap-2 font-medium text-lime underline underline-offset-4">
-                          <Icon name="list" /> {t.check.log}
-                        </Link>
-                      )}
-                    </dl>
-                  </details>
-                </li>
-              );
-            })}
-          </ul>
+          {(['fail', 'skip', 'pass'] as const).map((status) => {
+            const group = results.filter((item) => item.status === status);
+            if (group.length === 0) return null;
+            return (
+              <details key={status} open={status === 'fail'} className="group/list space-y-2.5">
+                <summary className="flex min-h-12 items-center gap-2.5 font-semibold">
+                  <Icon name="plus" className="size-5 text-dim group-open/list:rotate-45" />
+                  {`${t.check.groups[status]}: ${group.length}`}
+                </summary>
+                <ul className="space-y-2.5 pt-1">
+                  {group.map((result) => <li key={result.id}><Scenario result={result} open={result.id === firstFailed} provider={provider} texts={texts} accountField={lab.accountField} logHref={result.logId && `${base}?tab=log&log=${result.logId}`} /></li>)}
+                </ul>
+              </details>
+            );
+          })}
         </section>
       )}
     </div>
+  );
+}
+
+type ScenarioProps = { result: ScenarioResult; open: boolean; provider: Provider; texts: Record<string, ScenarioText>; accountField: string; logHref?: string };
+
+function Scenario({ result, open, provider, texts, accountField, logHref }: ScenarioProps) {
+  const { check: t } = getMessages().lab;
+  const text = texts[result.id];
+  if (!text) return null;
+  const look = LOOK[result.status];
+  return (
+    <details open={open} className="group glass overflow-hidden" data-scenario={result.id} data-status={result.status}>
+      <summary className="flex min-h-13 items-center gap-3 px-4 py-3">
+        <span className="min-w-0 flex-1 font-medium">{text.title}</span>
+        <Pill tone={look.tone} icon={look.icon}>{t.statuses[result.status]}</Pill>
+        <Icon name="plus" className="size-5 text-dim group-open:rotate-45" />
+      </summary>
+      <dl className="space-y-3.5 border-t border-line px-4 py-4">
+        <Row label={t.expected}>{text.expect}</Row>
+        {result.got && <Row label={t.got} strong>{describeGot(provider, result.got)}</Row>}
+        {result.status === 'skip' && <Row label={t.got}>{result.waitsFor ? format(t.waitsFor, { title: texts[result.waitsFor]?.title ?? '' }) : t.stopped}</Row>}
+        <Row label={t.why}>{text.why}</Row>
+        <Row label={t.fix}>{format(text.fix, { field: accountField })}</Row>
+      </dl>
+      {logHref && (
+        <Link href={logHref} className="mx-4 mb-3 inline-flex min-h-11 items-center gap-2 font-medium text-lime underline underline-offset-4">
+          <Icon name="list" /> {t.log}
+        </Link>
+      )}
+    </details>
   );
 }
 

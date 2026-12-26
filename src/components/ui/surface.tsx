@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cx } from './cx';
 import { Icon, type IconName } from './icon';
+import { ScrollNav } from './scroll-nav';
 
 export function Card({ children, className, as: Tag = 'section', ...rest }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li'; id?: string; 'aria-labelledby'?: string; 'data-testid'?: string }) {
   return <Tag className={cx('glass p-5 sm:p-6', className)} {...rest}>{children}</Tag>;
@@ -113,7 +114,7 @@ export function Progress({ value, max, label }: { value: number; max: number; la
 
 export function Tabs({ items, current, label }: { items: { href: string; label: string; key: string }[]; current: string; label: string }) {
   return (
-    <nav aria-label={label} className="scroll-x -mx-4 px-4 py-1 sm:mx-0 sm:px-0">
+    <ScrollNav label={label} current={current}>
       <ul className="flex w-max gap-1.5 rounded-[1.1rem] border border-line bg-glass p-1.5">
         {items.map((item) => (
           <li key={item.key}>
@@ -131,7 +132,7 @@ export function Tabs({ items, current, label }: { items: { href: string; label: 
           </li>
         ))}
       </ul>
-    </nav>
+    </ScrollNav>
   );
 }
 
