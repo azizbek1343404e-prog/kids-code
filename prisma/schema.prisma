@@ -269,10 +269,11 @@ model CatalogSave {
 
 model Report {
   id         String    @id @default(cuid())
-  kind       String // site | portfolio | catalog
+  kind       String // site | portfolio | catalog | mentor
   targetId   String
   reason     String
   details    String    @default("")
+  quote      String    @default("") // the reported mentor answer, because the reader can delete the chat
   reporterId String?
   reporter   User?     @relation(fields: [reporterId], references: [id], onDelete: SetNull)
   status     String    @default("open") // open | resolved | dismissed
@@ -341,6 +342,7 @@ model MentorMessage {
   role      String // user | mentor
   content   String
   provider  String   @default("") // demo | safety | anthropic
+  lesson    String   @default("") // JSON: where a ready lesson of the sample mentor stands
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])

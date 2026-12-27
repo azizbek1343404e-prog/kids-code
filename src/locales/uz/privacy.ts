@@ -28,8 +28,10 @@ const privacy = {
       title: "Mentor va sun'iy intellekt",
       points: [
         "Mentor odam emas, dastur. U xato qilishi mumkin.",
-        "Tashqi AI xizmati ulangan bo'lsa, savoling va loyiha izohing javob olish uchun unga yuboriladi. {age} yoshgacha bu faqat ota-ona ruxsati bilan bo'ladi.",
-        "Kalitlaring yuborishdan oldin o'chirib tashlanadi.",
+        "Tashqi AI xizmati ulangan bo'lsa, savoling, suhbatdagi oxirgi xabarlar, loyiha izohing va tanlagan sinov so'roving javob olish uchun unga yuboriladi. {age} yoshgacha bu faqat ota-ona ruxsati bilan bo'ladi.",
+        "Taxallusing, emailing va tug'ilgan yiling yuborilmaydi. Kalit, telefon raqami, email va manzilni ko'rsak, avval yashirib qo'yamiz.",
+        "Xavf haqida yozsang, dastur buni saqlamaydi va hech kimga yubormaydi. U seni ishonchli kattaga yuboradi.",
+        "Suhbatni istalgan payt o'zing tozalaysan. Eng yangi {kept} ta xabar saqlanadi, eskilari o'zi o'chadi.",
       ],
     },
     {

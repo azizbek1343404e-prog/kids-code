@@ -10,15 +10,16 @@ Keep this file true. Update it in the same commit as the work.
 | 2 Payment Lab | done |
 | 3 Catalog of free services | done |
 | 4 Free hosting | done |
-| 5 AI mentor | next |
-| 6 Growth path, portfolio, admin | not started |
+| 5 AI mentor | done |
+| 6 Growth path, portfolio, admin | next |
 | Handover | not started |
 
 ## Next exact step
 
-Stage 5: AI mentor. Read section 10 of `docs/SPEC.md`. Tables for it exist already. Build in this order: local checks
-(personal data, unsafe topics, serious situations) with tests, the demo mentor, the provider interface with the
-Claude API behind it, limits per day and per month, the chat page, "ask the mentor" links in the lab.
+Stage 6. Read sections 11, 12 and 13 of `docs/SPEC.md`. The tables `Progress`, `Badge`, `Portfolio`, `Report`,
+`AuditLog` and `Setting` exist already. Build in this order: lessons and checklists as locale texts, `/path` with
+automatic ticks, badges, `/portfolio` and `/u/[nickname]`, then the admin sections users, reports, limits and
+audit log with `tests/unit/admin.test.ts`.
 
 ## Done
 
@@ -36,6 +37,10 @@ Claude API behind it, limits per day and per month, the chat page, "ask the ment
 - **Stage 4**: hosting of static sites. Safe ZIP reader, code editor for the phone, pictures from the gallery, preview,
   publish, address, versions and going back, download, separate host, page check, reports, take down and
   restore, `/server` ("Tez orada") and `docs/server-plan.md`.
+
+- **Stage 5**: AI mentor. Local safety checks, hiding of personal data, a sample mentor with ready lessons that works
+  without a key, the Claude API behind the same interface, limits per day and per month, chat page, links from
+  the lab and the project, reports about answers.
 
 ## Decisions
 
@@ -83,6 +88,14 @@ Claude API behind it, limits per day and per month, the chat page, "ask the ment
 | Adding and deleting stored files happens one after another inside one process | Simple and safe for one copy of the app. More copies need a shared lock, see `src/features/hosting/storage.ts` |
 | Body of an upload is the file itself, not a form | It can be stopped as soon as it is too large |
 | User code on servers is only a plan (`docs/server-plan.md`): sleeping apps in gVisor sandboxes | The brief asks for it. Price of about 30, 235 and 1,360 USD a month for 100, 1,000 and 10,000 users, with assumptions that a closed test has to check |
+| The mentor checks for danger and unsafe subjects with word lists before any model | It works without a key, costs nothing and always gives the same answer. A model may still miss or add something, that is why both exist |
+| A message about danger is not stored, counted or sent | The child is told exactly that. Nobody at home finds it in the chat |
+| Milder subjects stay open: "xafa bo'ldim" gets no emergency text | A wrong alarm teaches children to ignore the right one |
+| The sample mentor only uses ready lessons | It cannot invent anything. All programs in the lessons are checked by tests |
+| Default model of the full mentor: `claude-opus-5-6`, effort `low`, one attempt, 45 seconds | About 0.016 USD per answer, so 5 USD are about 300 answers a month. `MENTOR_MODEL=claude-sonnet-5-6` costs half, `claude-haiku-5-5` about a fortieth. The owner decides |
+| No automatic switch to another model when the provider declines | Readers are children. A declined answer stays declined |
+| The highest possible price is set aside before a question is sent | The monthly cap holds even when many ask at once |
+| Reports about the mentor carry a copy of the answer but not the question | The administrator sees what went wrong, not what the child wrote |
 | Filters run in memory | The catalog is small, and both databases behave the same |
 | Next.js may not write `AGENTS.md` or stop a build to offer an upgrade | `CLAUDE.md` is the one guide. Updates are checked by hand, see `HANDOVER.md` |
 
@@ -91,6 +104,24 @@ Claude API behind it, limits per day and per month, the chat page, "ask the ment
 - `CONSENT_AGE` (16) and `MIN_AGE` (12), and whether an email from a parent is enough as consent in Uzbekistan.
 - The privacy page text and the rules for storing personal data of citizens (location of servers).
 - The product name: "KIDSCODE" may be somebody's trademark. It is one value in `src/config/product.ts`.
+- Sending questions of minors to a provider in another country, before a key is added.
+
+## Before a key for the full mentor is added
+
+Anthropic lets organizations serve minors only under conditions. Read on 2026-12-27 at
+support.claude.com/en/articles/9307344 (page dated 2026-03-16):
+
+- age verification, content moderation and filtering, monitoring and reporting;
+- teaching material for minors about safe use; telling users that they talk to an AI;
+- following child safety and privacy laws and saying so publicly on the website;
+- a safety text for the system prompt, if Anthropic provides one, has to be used;
+- Anthropic checks from time to time and may close accounts.
+
+What exists here: age gate by birth year, parent consent under 16, filters, reports, the AI notice, this privacy
+page. What is missing: a real age check, the public compliance statement, somebody who reads reports. The
+default model keeps requests for 30 days at the provider.
+
+The prices in `src/features/mentor/prices.ts` were read on 2026-12-27. Check them when the model changes.
 
 ## Payment facts
 
@@ -130,6 +161,14 @@ Tools named in the lab:
 - `cloudflared tunnel --url …` without an account: read on 2026-12-26 in github.com/cloudflare/cloudflare-docs.
 - GitHub Codespaces: 120 hours a month, public ports, 13+: read on 2026-12-26 in github.com/github/docs.
   That it is comfortable in a phone browser was **not** tried.
+
+Help lines in `src/config/help.ts`: 102 (police), 103 (ambulance), 1246 (violence against children, National Agency
+for Social Protection, since July 2026). Seen only in search extracts of gazeta.uz, uzdaily.uz and other news.
+**Call all three before launch.** A wrong number here is worse than none.
+
+Mentor lessons: every program was run once, except the ones that need a real service: `ai` (Ollama), `api`,
+`async`, `http`, `badJson`, `network`, `botTwice`. Those are only checked for syntax. The full mentor was tested
+against a stand-in server, never against the real API, because no key exists here.
 
 Catalog, 15 entries. Their official pages could not be opened from the development environment, so they are shown
 as "Tekshirilmagan", without numbers. Read the page, correct the entry in `/admin/catalog` (and in

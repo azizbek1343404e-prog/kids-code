@@ -65,7 +65,7 @@ export async function CheckTab({ lab, provider }: { lab: LabAccount; provider: P
                   {`${t.check.groups[status]}: ${group.length}`}
                 </summary>
                 <ul className="space-y-2.5 pt-1">
-                  {group.map((result) => <li key={result.id}><Scenario result={result} open={result.id === firstFailed} provider={provider} texts={texts} accountField={lab.accountField} logHref={result.logId && `${base}?tab=log&log=${result.logId}`} /></li>)}
+                  {group.map((result) => <li key={result.id}><Scenario result={result} open={result.id === firstFailed} provider={provider} texts={texts} accountField={lab.accountField} logHref={result.logId && `${base}?tab=log&log=${result.logId}`} mentorHref={result.status === 'fail' && result.logId ? `/mentor?project=${lab.projectId}&log=${result.logId}` : undefined} /></li>)}
                 </ul>
               </details>
             );
@@ -76,10 +76,10 @@ export async function CheckTab({ lab, provider }: { lab: LabAccount; provider: P
   );
 }
 
-type ScenarioProps = { result: ScenarioResult; open: boolean; provider: Provider; texts: Record<string, ScenarioText>; accountField: string; logHref?: string };
+type ScenarioProps = { result: ScenarioResult; open: boolean; provider: Provider; texts: Record<string, ScenarioText>; accountField: string; logHref?: string; mentorHref?: string };
 
-function Scenario({ result, open, provider, texts, accountField, logHref }: ScenarioProps) {
-  const { check: t } = getMessages().lab;
+function Scenario({ result, open, provider, texts, accountField, logHref, mentorHref }: ScenarioProps) {
+  const { check: t, log } = getMessages().lab;
   const text = texts[result.id];
   if (!text) return null;
   const look = LOOK[result.status];
@@ -98,9 +98,10 @@ function Scenario({ result, open, provider, texts, accountField, logHref }: Scen
         <Row label={t.fix}>{format(text.fix, { field: accountField })}</Row>
       </dl>
       {logHref && (
-        <Link href={logHref} className="mx-4 mb-3 inline-flex min-h-11 items-center gap-2 font-medium text-lime underline underline-offset-4">
-          <Icon name="list" /> {t.log}
-        </Link>
+        <div className="flex flex-wrap gap-x-6 px-4 pb-3">
+          <Link href={logHref} className="inline-flex min-h-11 items-center gap-2 font-medium text-lime underline underline-offset-4"><Icon name="list" /> {t.log}</Link>
+          {mentorHref && <Link href={mentorHref} className="inline-flex min-h-11 items-center gap-2 font-medium text-lime underline underline-offset-4"><Icon name="chat" /> {log.askMentor}</Link>}
+        </div>
       )}
     </details>
   );

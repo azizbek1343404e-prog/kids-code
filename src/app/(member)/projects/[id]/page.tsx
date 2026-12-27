@@ -25,6 +25,7 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[id]'
       <nav aria-label={t.doors} className="space-y-3">
         <Door href={`/projects/${project.id}/lab`} icon="card" title={t.lab} text={t.labText} />
         <Door href={`/projects/${project.id}/site`} icon="globe" title={t.site} text={t.siteText} />
+        <Door href={`/mentor?project=${project.id}`} icon="chat" title={t.mentor} text={t.mentorText} />
         <Door href="/server" icon="server" title={t.server} text={t.serverText} />
       </nav>
       <Card>

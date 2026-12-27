@@ -1,3 +1,4 @@
+import { KEY_SIGN, PHONE_SIGN } from '@/lib/personal';
 import { candidates } from './resolve';
 
 export type Warning = 'password' | 'card' | 'secret' | 'phone';
@@ -13,9 +14,8 @@ const MAX_MISSING = 8;
 const SIGNS: Record<Warning, RegExp> = {
   password: /<input\b[^>]{0,400}\btype\s*=\s*["']?password/i,
   card: /autocomplete\s*=\s*["']?cc-|\bcvv2?\b|\bcvc\b|card[\s_-]?number|karta(?:ngiz|ng)?\s?raqam|номер\s?карт|sms[\s-]?kod/i,
-  // Keys of Telegram bots, Anthropic, OpenAI, Google, GitHub and AWS.
-  secret: /\b\d{8,10}:[\w-]{35}\b|\bsk-[\w-]{20}|\bAIza[\w-]{35}\b|\bgh[pousr]_\w{36}\b|\bAKIA[A-Z0-9]{16}\b/,
-  phone: /(?:\+|\b)998[\s().-]{0,3}\d{2}[\s().-]{0,3}\d{3}[\s().-]{0,3}\d{2}[\s().-]{0,3}\d{2}\b/,
+  secret: KEY_SIGN,
+  phone: PHONE_SIGN,
 };
 
 /** Removes every part between two marks in one pass, so a strange file cannot keep the server busy. */

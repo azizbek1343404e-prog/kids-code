@@ -14,8 +14,9 @@ test('member pages work for everybody', async ({ page }) => {
   await page.goto('/dashboard');
   await expectAccessible(page);
   const project = await newProject(page);
-  for (const path of ['/dashboard', `/projects/${project}`, '/settings']) {
+  for (const path of ['/dashboard', `/projects/${project}`, '/settings', '/mentor']) {
     await page.goto(path);
+    await page.locator('details').evaluateAll((all) => all.forEach((item) => item.setAttribute('open', '')));
     await expectAccessible(page);
   }
 });
@@ -73,7 +74,7 @@ test('admin pages work for everybody', async ({ page }) => {
 test('large screens work too', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await newUser(page);
-  for (const path of ['/', '/dashboard', '/settings', '/catalog']) {
+  for (const path of ['/', '/dashboard', '/settings', '/catalog', '/mentor']) {
     await page.goto(path);
     await expectAccessible(page);
   }

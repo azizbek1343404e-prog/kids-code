@@ -79,7 +79,10 @@ function Entry({ entry, open }: { entry: LabLog; open?: boolean }) {
         ) : (
           <p className="font-medium text-red">{problems[entry.error as CallProblem] ?? t.noResponse}</p>
         )}
-        <ActionButton label={t.replay} path={`/api/projects/${entry.projectId}/lab/logs/${entry.id}/replay`} icon="refresh" small doneText={t.replayed} />
+        <div className="flex flex-wrap gap-2.5">
+          <ActionButton label={t.replay} path={`/api/projects/${entry.projectId}/lab/logs/${entry.id}/replay`} icon="refresh" small doneText={t.replayed} />
+          <ButtonLink href={`/mentor?project=${entry.projectId}&log=${entry.id}`} variant="secondary" small icon="chat">{t.askMentor}</ButtonLink>
+        </div>
       </div>
     </details>
   );

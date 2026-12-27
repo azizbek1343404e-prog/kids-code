@@ -3,6 +3,8 @@ const reports = {
   catalogTitle: "Ma'lumot eskirganmi?",
   lead: "\"{name}\" haqida nima noto'g'ri? Xabaringni administrator o'qiydi.",
   catalogLead: "\"{name}\" haqida nima o'zgarganini ayt. Biz rasmiy sahifadan tekshirib, tuzatamiz.",
+  mentorTitle: "Mentor nimada adashdi?",
+  mentorLead: "Administrator faqat shu javobni o'qiydi. Savoling unga ko'rinmaydi.",
   reason: "Sababi",
   reasons: {
     changed: "Limit yoki narx o'zgargan",
@@ -13,6 +15,9 @@ const reports = {
     personal: "Birovning shaxsiy ma'lumoti chiqarilgan",
     abuse: "Haqorat yoki bezorilik",
     adult: "Bolalarga mos emas",
+    wrong: "Noto'g'ri tushuntirgan",
+    harmful: "Zararli yoki xavfli maslahat bergan",
+    asks: "Shaxsiy ma'lumotimni so'ragan",
     other: "Boshqa sabab",
   },
   details: "Batafsil",

@@ -3,6 +3,14 @@
  * Readers get the correct Uzbek letters (oʻ, gʻ), the tutuq belgisi (ʼ) and proper quotes (“ ”).
  */
 export function uzbekLetters(text: string): string {
+  // Text between backticks is program code and stays as it was typed.
+  return text
+    .split(/(`[^`]+`)/)
+    .map((part, index) => (index % 2 ? part : letters(part)))
+    .join('');
+}
+
+function letters(text: string): string {
   return text
     .replace(/([oOgG])'/g, '$1ʻ')
     .replace(/(\p{L})'(?=\p{L})/gu, '$1ʼ')

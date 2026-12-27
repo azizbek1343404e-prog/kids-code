@@ -16,7 +16,7 @@ export const LIMITS = {
   labChecksPerHour: { value: 30, min: 1, max: 200 },
   labLogsPerProject: { value: 300, min: 50, max: 5000 },
   mentorQuestionsPerDay: { value: 20, min: 0, max: 500 },
-  mentorUsdPerMonth: { value: 5, min: 0, max: 10_000 },
+  mentorUsdPerMonth: { value: 5, min: 0, max: 2000 }, // the column counts millionths of a dollar in 32 bits
 } satisfies Record<string, Rule>;
 
 export type LimitKey = keyof typeof LIMITS;

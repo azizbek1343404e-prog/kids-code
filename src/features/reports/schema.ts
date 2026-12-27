@@ -5,6 +5,7 @@ export const REASONS = {
   catalog: ['changed', 'rules', 'broken', 'closed', 'other'],
   site: ['phishing', 'personal', 'abuse', 'adult', 'other'],
   portfolio: ['personal', 'abuse', 'adult', 'other'],
+  mentor: ['wrong', 'harmful', 'asks', 'adult', 'other'],
 } as const;
 
 export type ReportKind = keyof typeof REASONS;

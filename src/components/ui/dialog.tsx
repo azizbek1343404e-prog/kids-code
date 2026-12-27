@@ -58,10 +58,12 @@ type ActionProps = Look & {
   doneText?: string;
   /** Where to go afterwards. By default the page refreshes its data. */
   goTo?: string;
+  /** For components that keep a copy of the data. */
+  onDone?: () => void;
 };
 
 /** One button, one API call. */
-export function ActionButton({ label, path, method, body, confirm, doneText, goTo, ...look }: ActionProps) {
+export function ActionButton({ label, path, method, body, confirm, doneText, goTo, onDone, ...look }: ActionProps) {
   const router = useRouter();
   const { text, toast } = useUi();
   const hydrated = useHydrated();
@@ -77,6 +79,7 @@ export function ActionButton({ label, path, method, body, confirm, doneText, goT
       return;
     }
     if (doneText) toast(doneText);
+    onDone?.();
     if (goTo) router.push(goTo);
     router.refresh();
   }

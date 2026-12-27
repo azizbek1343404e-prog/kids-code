@@ -15,6 +15,9 @@ const schema = z.object({
   MIN_AGE: z.coerce.number().int().min(6).max(18),
   CONSENT_AGE: z.coerce.number().int().min(13).max(18),
   LAB_DEV_HOSTS: z.string().transform((list) => list.split(',').map((host) => host.trim().toLowerCase()).filter(Boolean)),
+  /** Without a key the mentor answers with ready lessons and nothing leaves the server. */
+  ANTHROPIC_API_KEY: z.string(),
+  MENTOR_MODEL: z.string().regex(/^[\w.-]+$/),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -40,6 +43,8 @@ export function env(): Env {
     // A lawyer must confirm this age before launch. See PROGRESS.md.
     CONSENT_AGE: raw.CONSENT_AGE || 16,
     LAB_DEV_HOSTS: raw.LAB_DEV_HOSTS ?? '',
+    ANTHROPIC_API_KEY: raw.ANTHROPIC_API_KEY?.trim() ?? '',
+    MENTOR_MODEL: raw.MENTOR_MODEL?.trim() || 'claude-opus-5-6',
   });
   if (!parsed.success) {
     const problems = parsed.error.issues.map((issue) => `  ${issue.path.join('.')}: ${issue.message}`).join('\n');

@@ -1,15 +1,20 @@
 import 'server-only';
 import { db } from '@/lib/db';
 import { AppError } from '@/lib/errors';
+import { getMessages } from '@/lib/i18n';
 import { limit } from '@/lib/rate-limit';
 import { HOUR } from '@/lib/time';
 import { uzbekLetters } from '@/lib/typography';
 import type { ReportInput, ReportKind } from './schema';
 
-export type ReportTarget = { id: string; name: string; back: string };
+export type ReportTarget = { id: string; name: string; back: string; quote?: string };
 
-/** Only things everybody can see can be reported; anything else looks missing. */
-export async function reportTarget(kind: ReportKind, id: string): Promise<ReportTarget | null> {
+/** Only things the reporter can see can be reported: public pages, and answers the mentor gave to this person. */
+export async function reportTarget(kind: ReportKind, id: string, userId: string | null): Promise<ReportTarget | null> {
+  if (kind === 'mentor') {
+    const answer = userId ? await db.mentorMessage.findFirst({ where: { id, userId, role: 'mentor' }, select: { content: true } }) : null;
+    return answer && { id, name: getMessages().mentor.name, back: '/mentor', quote: answer.content };
+  }
   if (kind === 'catalog') {
     const item = await db.catalogItem.findFirst({ where: { id, hidden: false }, select: { slug: true, name: true } });
     return item && { id, name: uzbekLetters(item.name), back: `/catalog/${item.slug}` };
@@ -24,6 +29,7 @@ export async function reportTarget(kind: ReportKind, id: string): Promise<Report
 
 export async function createReport(input: ReportInput, reporterId: string | null, address: string): Promise<void> {
   await limit('report', address, 10, HOUR);
-  if (!(await reportTarget(input.kind, input.targetId))) throw new AppError('NOT_FOUND');
-  await db.report.create({ data: { ...input, reporterId } });
+  const target = await reportTarget(input.kind, input.targetId, reporterId);
+  if (!target) throw new AppError('NOT_FOUND');
+  await db.report.create({ data: { ...input, reporterId, quote: target.quote ?? '' } });
 }

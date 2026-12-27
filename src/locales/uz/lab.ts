@@ -170,6 +170,7 @@ const lab = {
     sources: { checkout: "To'lov", check: "Tekshiruv", replay: "Takror" },
     replay: "Qayta yuborish",
     replayed: "So'rov qayta yuborildi",
+    askMentor: "Mentordan so'rash",
     clear: "Jurnalni tozalash",
     clearTitle: "Jurnal tozalansinmi?",
     clearText: "Barcha yozuvlar o'chadi. To'lovlar va kalitlar qoladi.",

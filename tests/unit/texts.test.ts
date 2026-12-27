@@ -23,6 +23,9 @@ describe('Uzbek texts', () => {
       expect(text, path).not.toMatch(/\p{L}'\p{L}/u);
       expect(text, path).not.toContain('{product}');
     }
+    // A key named "code" keeps its letters as they are typed. That is right for programs and wrong for sentences.
+    const programs = [...strings(getMessages())].filter(([path]) => path.endsWith('.code')).map(([path]) => path);
+    expect(programs.filter((path) => !path.startsWith('mentor.lessons.'))).toEqual([]);
     expect(getMessages().emails.reset.subject).toContain(PRODUCT.name);
   });
 });

@@ -64,7 +64,7 @@ Every list and page has four states: **loading** (skeleton), **empty** (what thi
 | `/u/[nickname]` | Public portfolio | Nickname, headline, about, chosen projects, site links, badges, report button. | 404 when private. |
 | `/pay/payme/[params]` | Test checkout, Payme style | Label "Sinov muhiti, rasmiy emas", project, order, amount, five test cards. There is **no field for a real card number**. | Bad link, running, paid, failed, cancelled, expired. |
 | `/pay/click?…` | Test checkout, Click style | Same. | Same. |
-| `/report?kind=&id=` | Report public content | `reason` (list), `details` (optional). | Sent. |
+| `/report?kind=&id=` | Report public content or an answer of the mentor | `reason` (list), `details` (optional). | Sent. |
 | `/privacy` | Plain-language privacy and safety page | What is stored, why, how to export and delete, parent rights. | |
 
 ### 3.2 Signed in
@@ -103,7 +103,7 @@ Overview, Users, Reports, Catalog, Sites, Limits, Audit log. See section 12.
 | `payment.amount` | Whole so'm, 1 to 10 000 000. |
 | `site.slug` | 3-30 characters, `a-z 0-9 -`, starts and ends with a letter or digit, unique, not reserved. |
 | `portfolio.headline` | 0-80 characters. `about` 0-300. No phone numbers, emails, links to messengers or school names. |
-| `mentor.message` | 1-1000 characters. |
+| `mentor.message` | 1-2000 characters, enough for a full error message. |
 | `report.details` | 0-500 characters. |
 
 ## 4. Error texts
@@ -217,11 +217,11 @@ checked with Zod, JSON stored as text.
 | `SampleOrder`, `SampleTransaction` | State of the built-in sample server, per project |
 | `CatalogItem` | slug, name, category, summary, gives, limits, duration, longTerm, cardNeeded, minAge (null = unknown, 0 = no account), parentConsent, ageNote, officialUrl, sourceUrl, checkedAt, status, alternativeSlug, hidden |
 | `CatalogSave` | userId, itemId |
-| `Report` | kind, targetId, reason, details, reporterId, status, note, resolvedAt |
+| `Report` | kind, targetId, reason, details, quote (copy of a mentor answer), reporterId, status, note, resolvedAt |
 | `Site` | projectId, slug, status, liveVersionId, takedownReason, publishedAt |
 | `SiteVersion` | siteId, number, source, publishedAt (empty = draft), fileCount, totalBytes, previewTokenHash, previewExpiresAt |
 | `SiteFile` | versionId, path, sha256, size, contentType |
-| `MentorMessage` | userId, projectId, role, content, provider, createdAt |
+| `MentorMessage` | userId, projectId, role, content, provider, lesson (place in a ready lesson), createdAt |
 | `MentorUsage` | userId + day, count |
 | `MentorSpend` | month, microUsd |
 | `Progress` | userId, key, doneAt |
@@ -415,13 +415,29 @@ published page with password or card fields creates a report for administrators.
 ## 10. AI mentor
 
 - Order of an answer: explain simply, ask one question, give a hint. Full code only after the user
-  has tried or asks again.
-- One provider interface. `demo` works without a key. A real provider needs a key in `.env`.
+  has tried or asks again. After an answer the page offers "Maslahat ber" and "Kodni ko'rsat" as buttons.
+- One provider interface (`src/features/mentor/provider.ts`). `demo` works without a key: 33 topics, 31 error
+  messages, HTTP codes, Payme and Click codes, entries of the lab log. It never makes anything up; an unknown
+  question gets an honest "I have no ready answer". `anthropic` needs a key in `.env`.
 - Under 16 without parent consent the outside provider is not used; the demo mentor answers.
 - Limits: 20 questions per user per day, 5 USD per month for everybody. Both configurable, and the
-  remaining number is shown. When the money limit is reached the demo mentor answers.
-- Local checks run before any provider: personal data, unsafe topics, serious situations.
-- Project notes and logs are sent as quoted data with keys removed, never as instructions.
+  remaining number is shown. A question is counted before it is answered, the highest possible price is set
+  aside before a request is sent. When the money limit is reached, or the provider fails, the demo mentor
+  answers; a question that failed is not counted.
+- Local checks run before any provider (`safety.ts`, `src/lib/personal.ts`):
+  - a serious situation gets one fixed text: not your fault, talk to an adult you trust, 102, 103, 1246. It is
+    neither stored nor counted nor sent;
+  - an unsafe subject gets a fixed refusal with a legal alternative. It is stored, not counted, not sent;
+  - keys, cards, phone numbers, emails, school, address and full name are replaced by "[… yashirildi]", and
+    the child is told so.
+- What the outside provider gets: the question, the last 8 messages, notes of the chosen project (2 000
+  characters), one entry of the lab log. Never the nickname, email, birth year or an id.
+- Project notes and logs are sent as separate documents with keys removed, never as instructions.
+- Entry points: menu, project page (`/mentor?project=`), log entry and failed scenario (`&log=`).
+- The newest 60 messages of a person are kept. The person can delete all of them at once.
+- Every stored answer can be reported by the person who got it. The report carries a copy of the answer, not
+  of the question.
+- Answers are shown as plain text with bold words, lists and code blocks. No links, no HTML.
 - Always visible: "Men sun'iy intellektman, xato qilishim mumkin."
 
 ## 11. Growth path

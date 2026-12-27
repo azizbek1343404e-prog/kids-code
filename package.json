@@ -27,6 +27,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@fontsource-variable/onest": "6.0.0",
     "@fontsource-variable/unbounded": "6.0.0",
     "@node-rs/argon2": "2.2.2",

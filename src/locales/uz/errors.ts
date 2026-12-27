@@ -82,7 +82,7 @@ const errors = {
   NO_INDEX: "index.html topilmadi. Bosh sahifa shu nom bilan bo'lsin.",
 
   // Mentor
-  MENTOR_MESSAGE: "1–1000 ta belgidan iborat savol yoz.",
+  MENTOR_MESSAGE: "1–2000 ta belgidan iborat savol yoz.",
   MENTOR_LIMIT: "Bugungi savollar tugadi. Ertaga yana {limit} ta savol berasan.",
 
   // Admin
